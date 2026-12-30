@@ -76,36 +76,52 @@ public class MaxCheck implements ClientModInitializer {
         List<Checklist.Entry> entries = result.entries();
         long done = entries.stream().filter(Checklist.Entry::done).count();
 
-        int width = Math.min(260, screenWidth - 10);
-        int rows = Math.max(1, (screenHeight - 80) / 10);
-        int total = entries.size() + result.notes().size();
-        scroll = Math.max(0, Math.min(scroll, total - rows));
+        // Keep the panel within the viewport at every GUI scale.
+        int width = Math.min(440, screenWidth - 12);
+        if (width < 80 || screenHeight < 70) return;
+        int rowHeight = 13;
+        int header = 49, footer = 20;
+        int rows = Math.max(1, (screenHeight - 16 - header - footer) / rowHeight);
+        int total = entries.size();
+        scroll = Math.max(0, Math.min(scroll, Math.max(0, total - rows)));
         int visible = Math.min(rows, total);
-        int height = visible * 10 + 46;
-        int x = (screenWidth - width) / 2;
-        int y = (screenHeight - height) / 2;
-
+        int height = header + visible * rowHeight + footer;
+        int x = (screenWidth - width) / 2, y = (screenHeight - height) / 2;
+        int right = x + width, bottom = y + height;
         graphics.nextStratum();
-        graphics.fill(x, y, x + width, y + height, 0xF0101018);
-        graphics.text(font, font.plainSubstrByWidth(result.title(), width - 12), x + 6, y + 6, 0xFFFFAA00, true);
-        if (!entries.isEmpty()) {
-            graphics.text(font, done + "/" + entries.size() + " done (" + (100 * done / entries.size()) + "%)", x + 6, y + 18, 0xFFFFFFFF, true);
-            graphics.fill(x + 6, y + 29, x + width - 6, y + 33, 0xFF404040);
-            graphics.fill(x + 6, y + 29, x + 6 + (int) ((width - 12) * done / entries.size()), y + 33, 0xFF55FF55);
+        // Dark framed panel, accent rail, and distinct header/footer.
+        graphics.fill(x-2, y-2, right+2, bottom+2, 0xD0000000);
+        graphics.fill(x, y, right, bottom, 0xFF171B2B);
+        graphics.fill(x, y, right, y+header, 0xFF242B40);
+        graphics.fill(x, y, x+3, bottom, 0xFF55C9F5);
+        graphics.fill(x, y, right, y+2, 0xFF55C9F5);
+        graphics.text(font, "MAX CHECK  /  ITEM AUDIT", x+9, y+5, 0xFF74D8FF, false);
+        graphics.text(font, fit(font, result.title(), width-18), x+9, y+17, 0xFFFFD16A, true);
+        String progress = total == 0 ? "Loading / unavailable" : done + " / " + total + " complete  •  " + (100 * done / total) + "%";
+        graphics.text(font, fit(font, progress, width-18), x+9, y+29, 0xFFE5EAF4, false);
+        graphics.fill(x+9, y+41, right-9, y+44, 0xFF424B60);
+        if (total > 0) graphics.fill(x+9, y+41, x+9+(int)((width-18)*done/total), y+44, 0xFF57DFA1);
+        for (int i=0; i<visible; i++) {
+            Checklist.Entry e = entries.get(scroll+i);
+            int ry = y+header+i*rowHeight;
+            graphics.fill(x+4, ry, right-4, ry+rowHeight, (scroll+i)%2==0 ? 0xFF202638 : 0xFF1B2030);
+            int status = e.done() ? 0xFF57DFA1 : 0xFFFF787F;
+            graphics.fill(x+9, ry+3, x+16, ry+10, status);
+            graphics.fill(x+10, ry+4, x+15, ry+9, 0xFF202638);
+            if (e.done()) graphics.fill(x+11, ry+5, x+14, ry+8, status);
+            graphics.text(font, fit(font, e.text(), width-31), x+21, ry+2, e.done() ? 0xFF8CE9BA : 0xFFFFA1A5, false);
         }
-        for (int i = 0; i < visible; i++) {
-            int index = scroll + i;
-            String text;
-            int color;
-            if (index < entries.size()) {
-                Checklist.Entry e = entries.get(index);
-                text = (e.done() ? "[x] " : "[ ] ") + e.text();
-                color = e.done() ? 0xFF55FF55 : 0xFFFF7777;
-            } else {
-                text = result.notes().get(index - entries.size());
-                color = 0xFFAAAAAA;
-            }
-            graphics.text(font, font.plainSubstrByWidth(text, width - 12), x + 6, y + 38 + i * 10, color, true);
-        }
+        int fy = bottom-footer;
+        graphics.fill(x+3, fy, right, bottom, 0xFF242B40);
+        String hint;
+        if (total == 0 && !result.notes().isEmpty()) hint = result.notes().get(0);
+        else if (total > visible) hint = "Scroll  •  " + (scroll+1) + "–" + (scroll+visible) + " / " + total + "  |  M / Esc: close";
+        else hint = "M / Esc: close  •  Optional upgrades included";
+        graphics.text(font, fit(font, hint, width-18), x+9, fy+5, 0xFFB5C2D9, false);
+    }
+
+    private static String fit(Font font, String text, int width) {
+        if (font.width(text) <= width) return text;
+        return font.plainSubstrByWidth(text, Math.max(0, width-font.width("..."))) + "...";
     }
 }

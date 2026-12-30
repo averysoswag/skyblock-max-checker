@@ -153,9 +153,9 @@ public final class Checklist {
         }
         if (farming || category.equals("AXE") || category.equals("FISHING_ROD")) {
             boolean boosted = !tag.getCompoundOrEmpty("booster_tiers").isEmpty() || !tag.getListOrEmpty("boosters").isEmpty();
-            list.add(new Entry(boosted, "Booster (type and tier are your choice; check the tier)"));
+            list.add(new Entry(boosted, "Booster applied (tier: manual check)"));
         }
-        if (category.equals("VACUUM")) count(list, tag, "bookworm_books", 5, "Bookworm's Favorite Books (detection unverified)");
+        if (category.equals("VACUUM")) count(list, tag, "bookworm_books", 5, "Bookworm's Favorite Books (unverified)");
         if (drill) {
             count(list, tag, "polarvoid", 5, "Polarvoid Books");
             part(list, tag, "drill_part_engine", "Drill engine");
@@ -180,8 +180,8 @@ public final class Checklist {
 
         if (list.isEmpty()) return null;
         return new Result(title, list, List.of(
-                "Reforge, parts, boosters and cosmetics are your choice.",
-                "Not proven complete: new or one-off upgrades may be missing."));
+                "Optional: reforge, parts, boosters, cosmetics.",
+                "Some rare upgrades may be missing."));
     }
 
     private static void flag(List<Entry> list, CompoundTag tag, String key, String label) {
@@ -282,7 +282,7 @@ public final class Checklist {
             if (n.equals("efficiency") && (category.equals("PICKAXE") || category.equals("DRILL"))) {
                 int target = id.equals("STONK_PICKAXE") ? 6 : 10;
                 int level = have.getIntOr(n, 0);
-                list.add(new Entry(level >= target, "Efficiency " + target + (level >= target ? "" : " (have " + level + ", Silex above 5)")));
+                list.add(new Entry(level >= target, "Efficiency " + target + (level >= target ? "" : "  [" + level + "/" + target + "]")));
             } else {
                 add(list, n, have.getIntOr(n, 0));
             }
@@ -302,7 +302,7 @@ public final class Checklist {
             JsonObject table = ENCHANTS.getAsJsonObject("table");
             String source = table.has(name) && table.get(name).getAsInt() >= max ? "enchant table" : "books / leveling";
             if (ENCHANTS.getAsJsonArray("upgrade_items").contains(new JsonPrimitive(name))) source = "top tier needs a special upgrade item";
-            text += " (have " + level + ", " + source + ")";
+            text += "  [" + level + "/" + max + "]";
         }
         list.add(new Entry(done, text));
     }
