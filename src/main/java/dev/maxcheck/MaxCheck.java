@@ -77,11 +77,11 @@ public class MaxCheck implements ClientModInitializer {
         long done = entries.stream().filter(Checklist.Entry::done).count();
 
         // Keep the panel within the viewport at every GUI scale.
-        int width = Math.min(440, screenWidth - 12);
+        int width = Math.min(420, screenWidth - 32);
         if (width < 80 || screenHeight < 70) return;
         int rowHeight = 13;
         int header = 49, footer = 20;
-        int rows = Math.max(1, (screenHeight - 16 - header - footer) / rowHeight);
+        int rows = Math.max(1, (screenHeight - 36 - header - footer) / rowHeight);
         int total = entries.size();
         scroll = Math.max(0, Math.min(scroll, Math.max(0, total - rows)));
         int visible = Math.min(rows, total);
