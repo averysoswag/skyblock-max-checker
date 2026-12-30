@@ -1,0 +1,13 @@
+Enchant books: 155 | not in any item category: ['looting_new']
+Listed enchants with no known max: []
+SkyHelper handlers covered: 30 of 39
+Not covered: ['DroneMods', 'Enrichment', 'NewYearCakeBag', 'PetCandy', 'PetItem', 'Pickonimbus', 'PocketSackInASack', 'PulseRingThunder', 'SoulboundPetSkin']
+Deliberately out of scope: {'DroneMods': 'pet', 'Enrichment': 'accessory', 'NewYearCakeBag': 'bag contents', 'PetCandy': 'pet', 'PetItem': 'pet', 'Pickonimbus': 'durability, not an upgrade', 'PocketSackInASack': 'sack', 'PulseRingThunder': 'accessory', 'SoulboundPetSkin': 'pet'}
+UNEXPLAINED GAPS: []
+
+What this does and does not show:
+- Shows: coverage of every enchant book in the NotEnoughUpdates data and every SkyHelper-Networth item modifier.
+- Does not show: that nothing else exists. Both lists are community-made. Hex wiki rows were checked by hand.
+- Not verified in game: whether each data key is read correctly, item category names, Bookworm detection,
+  dungeon conversion detection, which items accept a power scroll or Wood Singularity.
+- Not checked for max: best drill part / rod part / booster / reforge (player choice, any one counts).
