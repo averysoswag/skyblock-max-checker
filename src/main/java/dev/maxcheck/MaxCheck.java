@@ -9,7 +9,6 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -35,7 +34,7 @@ public class MaxCheck implements ClientModInitializer {
             hovered = stack;
             hoveredAt = System.currentTimeMillis();
             // Hide tooltips while the panel is open so they don't cover it.
-            if (!shown.isEmpty() && Minecraft.getInstance().screen instanceof AbstractContainerScreen<?>) lines.clear();
+            if (!shown.isEmpty()) lines.clear();
         });
 
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
