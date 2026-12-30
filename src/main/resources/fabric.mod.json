@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "maxcheck",
+  "version": "1.0.0",
+  "name": "SkyBlock Max Checklist",
+  "description": "Hover an item and press a key to see what is left to max it.",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.maxcheck.MaxCheck"] },
+  "depends": { "fabricloader": ">=0.18.4", "minecraft": "~26.2", "java": ">=25", "fabric-api": "*" }
+}
